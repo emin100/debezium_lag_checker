@@ -1,0 +1,58 @@
+templates:
+      - name: DebeziumHighLag
+        version: 1
+        expr: debezium_connector_lag > 5000
+        for:  "5m" 
+        severity: "warning"
+        summary: "High Debezium connector lag: {{ $labels.connector_name }}"
+        annotations:
+          summary: "High Debezium connector lag: {{ $labels.connector_name }}"
+          description: >
+            Lag is {{ $value }} messages for connector {{ $labels.connector_name }}
+            on topic {{ $labels.topic }} partition {{ $labels.partition }}.
+
+      - name: DebeziumConnectorDown
+        version: 1
+        expr: debezium_connector_status == 0
+        for: "2m" 
+        severity: "critical"
+        summary: "Debezium connector {{ $labels.connector_name }} is not RUNNING"
+        annotations:
+          summary: "Debezium connector {{ $labels.connector_name }} is not RUNNING"
+          description: >
+            Connector {{ $labels.connector_name }} on {{ $labels.connect_url }}
+            has been in non-RUNNING state for at least {{ .params.for | default "2m" }}.
+
+      - name: DebeziumConnectorHasFailedTasks
+        version: 1
+        expr: debezium_connector_tasks_failed_count > 0
+        for: "2m"
+        severity: "warning"
+        summary: "Debezium connector {{ $labels.connector_name }} has failed tasks"
+        annotations:
+          summary: "Debezium connector {{ $labels.connector_name }} has failed tasks"
+          description: >
+            Connector {{ $labels.connector_name }} on {{ $labels.connect_url }}
+            has {{ $value }} failed task(s).
+
+      - name: DebeziumExporterHealthCritical
+        version: 1
+        expr: debezium_exporter_health == 2
+        for: "5m"
+        severity: "critical"
+        summary: "Debezium exporter health is CRITICAL"
+        annotations:
+          summary: "Debezium exporter health is CRITICAL"
+          description: >
+            debezium_exporter_health == 2 for at least {{ .params.for | default "5m" }}.
+
+      - name: DebeziumExporterErrors
+        version: 1
+        expr: rate(debezium_exporter_errors_total[5m]) > 0
+        for: "10m"
+        severity: "warning"
+        summary: "Debezium exporter is reporting errors"
+        annotations:
+          summary: "Debezium exporter is reporting errors"
+          description: >
+            Non-zero error rate in Debezium exporter over the last 5 minutes.

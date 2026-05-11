@@ -1,0 +1,41 @@
+[Unit]
+Description=Debezium Connector Lag Exporter
+Documentation=file:///opt/debezium-exporter/README.md
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=debezium
+Group=debezium
+WorkingDirectory=/opt/debezium-exporter
+
+# Python exporter
+ExecStart=/opt/debezium-exporter/venv/bin/python3 /opt/debezium-exporter/debezium_connector_exporter.py
+
+# Environment variables
+Environment="PATH=/opt/kafka/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
+Environment="CONNECT_HOSTS="
+Environment="KAFKA_BOOTSTRAP_SERVERS="
+Environment="EXPORTER_PORT=8002"
+Environment="REFRESH_INTERVAL=30"
+Environment="ALERT_THRESHOLD_LAG=5000"
+
+# Restart policy
+Restart=always
+RestartSec=10
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=debezium-exporter
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/debezium-exporter /var/log/debezium-exporter
+
+[Install]
+WantedBy=multi-user.target
